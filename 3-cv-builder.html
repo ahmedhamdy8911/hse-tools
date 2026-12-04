@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CV Builder | منشئ السيرة الذاتية</title>
+<style>
+:root{--ui:#1f6feb;--bg:#f3f4f6;--panel:#fff;--bd:#d9dde3;--tx:#1b1f24;--mut:#667085}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--tx)}
+header.top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 16px;background:#111827;color:#fff;position:sticky;top:0;z-index:5}
+header.top h1{font-size:18px;margin:0;margin-inline-end:auto}
+button,select,input,textarea{font:inherit}
+button{cursor:pointer;border:1px solid var(--bd);background:#fff;border-radius:8px;padding:7px 12px;color:var(--tx)}
+button:hover{background:#eef2f7}
+button.pri{background:var(--ui);border-color:var(--ui);color:#fff}
+button.pri:hover{background:#1a5fd0}
+button.sm{padding:3px 8px;font-size:13px}
+button.danger{color:#b42318}
+header.top button,header.top select{background:#1f2937;color:#fff;border-color:#374151}
+header.top button.pri{background:var(--ui)}
+header.top select{border-radius:8px;padding:7px 8px;max-width:180px}
+.tabs{display:none;gap:0;background:#fff;border-bottom:1px solid var(--bd)}
+.tabs button{flex:1;border:0;border-radius:0;padding:12px}
+.tabs button.on{border-bottom:3px solid var(--ui);font-weight:600}
+main{display:grid;grid-template-columns:minmax(340px,480px) 1fr;gap:16px;padding:16px;align-items:start}
+#editor{background:var(--panel);border:1px solid var(--bd);border-radius:12px;padding:14px}
+#editor h2{font-size:15px;margin:18px 0 8px;padding-bottom:4px;border-bottom:1px solid var(--bd)}
+#editor h2:first-child{margin-top:0}
+label{display:block;font-size:13px;color:var(--mut);margin:8px 0 3px}
+input[type=text],input[type=email],input[type=tel],input[type=url],textarea,select.f{width:100%;padding:8px;border:1px solid var(--bd);border-radius:8px;background:#fff;color:var(--tx)}
+textarea{min-height:70px;resize:vertical}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.item{border:1px solid var(--bd);border-radius:10px;padding:10px;margin:8px 0;background:#fafbfc}
+.item .bar{display:flex;gap:6px;justify-content:flex-end}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.swatches{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.sw{width:26px;height:26px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--bd);padding:0}
+.sw.on{box-shadow:0 0 0 2px #111}
+input[type=color]{width:34px;height:30px;padding:0;border:1px solid var(--bd);border-radius:6px;background:#fff}
+.tpls{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.tpls button{padding:8px 2px;font-size:13px}
+.tpls button.on{border-color:var(--ui);background:#e8f0fe;font-weight:600}
+.hint{font-size:12px;color:var(--mut);margin:4px 0}
+#stage{min-width:0}
+#scalebox{width:100%;overflow:hidden}
+#sheet{width:210mm;min-height:297mm;background:#fff;box-shadow:0 2px 14px rgba(0,0,0,.2);transform-origin:top left;padding:14mm 15mm;color:#111;line-height:1.35;overflow-wrap:anywhere}
+[dir=rtl] #sheet{transform-origin:top right}
+#sheet h1,#sheet h2,#sheet h3,#sheet p,#sheet ul{margin:0}
+#sheet ul{padding-inline-start:1.2em}
+#sheet .sec{margin-top:12px;break-inside:auto}
+#sheet .sec>h2{font-size:1.05em;text-transform:uppercase;letter-spacing:.04em;color:var(--c);padding-bottom:2px;margin-bottom:6px}
+[lang=ar] #sheet .sec>h2{text-transform:none;letter-spacing:0}
+#sheet .ent{margin-bottom:8px;break-inside:avoid}
+#sheet .ent .h{display:flex;justify-content:space-between;gap:10px;font-weight:700}
+#sheet .ent .d{font-weight:400;color:#444;white-space:nowrap}
+#sheet .ent .s{color:#333}
+#sheet .ct a{color:inherit;text-decoration:none}
+/* templates */
+.t-classic .head{text-align:center;border-bottom:2px solid var(--c);padding-bottom:8px}
+.t-classic .head h1{font-size:2.1em;color:var(--c)}
+.t-classic .sec>h2{border-bottom:1px solid var(--c)}
+.t-modern .head{background:var(--c);color:#fff;margin:-14mm -15mm 0;padding:12mm 15mm}
+.t-modern .head h1{font-size:2.2em}
+.t-modern .head .ct{color:#fff}
+.t-modern .sec>h2{border-bottom:3px solid var(--c)}
+.t-elegant .head h1{font-size:2.4em;font-weight:300;letter-spacing:.06em}
+.t-elegant .head .tt{color:var(--c);font-size:1.15em}
+.t-elegant .sec>h2{border-inline-start:4px solid var(--c);padding-inline-start:8px;border-bottom:0}
+.t-compact{font-size:.93em}
+.t-compact .head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;border-bottom:2px solid var(--c);padding-bottom:6px}
+.t-compact .head h1{font-size:1.8em;color:var(--c)}
+.t-compact .head .ct{text-align:end}
+.t-compact .sec{margin-top:8px}
+.t-compact .sec>h2{background:color-mix(in srgb,var(--c) 12%,#fff);padding:2px 6px;color:var(--c)}
+.head .tt{font-size:1.1em;margin-top:2px}
+.head .ct{margin-top:6px;font-size:.92em;color:#444}
+.head .ct span+span::before{content:" | ";white-space:pre}
+.skills{display:block}
+@media (max-width:900px){
+ main{grid-template-columns:1fr;padding:8px}
+ .tabs{display:flex}
+ body[data-tab=edit] #stage{display:none}
+ body[data-tab=prev] #editor{display:none}
+}
+@media print{
+ @page{size:A4;margin:0}
+ html,body{background:#fff}
+ header.top,.tabs,#editor{display:none!important}
+ main{display:block;padding:0}
+ #scalebox{overflow:visible;height:auto!important}
+ #sheet{transform:none!important;box-shadow:none;width:210mm;min-height:0}
+ body[data-tab] #stage{display:block!important}
+ *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body data-tab="edit">
+<header class="top">
+ <h1 id="appname"></h1>
+ <select id="cvsel"></select>
+ <button id="bnew"></button>
+ <button id="bdup"></button>
+ <button id="bdel" class="danger"></button>
+ <button id="bexp"></button>
+ <button id="bimp"></button>
+ <button id="blang"></button>
+ <button id="bpdf" class="pri"></button>
+ <input type="file" id="file" accept=".json,application/json" hidden>
+</header>
+<div class="tabs"><button id="tabE" class="on"></button><button id="tabP"></button></div>
+<main>
+ <section id="editor"></section>
+ <section id="stage"><div id="scalebox"><div id="sheet"></div></div></section>
+</main>
+<script>
+"use strict";
+const UI={
+ en:{app:"CV Builder",neu:"New",dup:"Duplicate",del:"Delete",exp:"Export",imp:"Import",pdf:"Download PDF",edit:"Edit",prev:"Preview",
+ cvname:"CV name",cvlang:"CV language",tpl:"Template",color:"Color",font:"Font",size:"Text size",
+ personal:"Personal details",name:"Full name",title:"Job title",email:"Email",phone:"Phone",loc:"Location",link:"Website / LinkedIn",
+ summary:"Summary",exp_:"Experience",edu:"Education",skills:"Skills",langs:"Languages",certs:"Certifications",
+ role:"Job title",company:"Company",from:"From",to:"To",desc:"Description (one bullet per line)",
+ degree:"Degree",school:"School",cert:"Certification / issuer",year:"Year",
+ add:"+ Add",rm:"Remove",up:"Up",down:"Down",skillsH:"Separate with commas",langsH:"Example: Arabic (native), English (fluent)",
+ confirmDel:"Delete this CV?",saved:"Saved automatically in this browser.",untitled:"My CV",pdfHint:"In the print window choose 'Save as PDF' and turn off headers and footers.",
+ tplN:{classic:"Classic",modern:"Modern",elegant:"Elegant",compact:"Compact"},badImport:"Could not read this file.",present:"Present"},
+ ar:{app:"منشئ السيرة الذاتية",neu:"جديدة",dup:"نسخ",del:"حذف",exp:"تصدير",imp:"استيراد",pdf:"تحميل PDF",edit:"تعديل",prev:"معاينة",
+ cvname:"اسم السيرة",cvlang:"لغة السيرة",tpl:"القالب",color:"اللون",font:"الخط",size:"حجم النص",
+ personal:"البيانات الشخصية",name:"الاسم الكامل",title:"المسمى الوظيفي",email:"البريد الإلكتروني",phone:"الهاتف",loc:"العنوان",link:"الموقع / لينكدإن",
+ summary:"نبذة",exp_:"الخبرات",edu:"التعليم",skills:"المهارات",langs:"اللغات",certs:"الشهادات",
+ role:"المسمى الوظيفي",company:"الشركة",from:"من",to:"إلى",desc:"الوصف (نقطة في كل سطر)",
+ degree:"الدرجة العلمية",school:"الجهة التعليمية",cert:"الشهادة / الجهة",year:"السنة",
+ add:"+ إضافة",rm:"حذف",up:"أعلى",down:"أسفل",skillsH:"افصل بينها بفاصلة",langsH:"مثال: العربية (لغة أم)، الإنجليزية (ممتاز)",
+ confirmDel:"حذف هذه السيرة؟",saved:"يتم الحفظ تلقائيًا في هذا المتصفح.",untitled:"سيرتي الذاتية",pdfHint:"في نافذة الطباعة اختر 'حفظ بصيغة PDF' وأوقف الرؤوس والتذييلات.",
+ tplN:{classic:"كلاسيكي",modern:"حديث",elegant:"أنيق",compact:"مضغوط"},badImport:"تعذّر قراءة الملف.",present:"حتى الآن"}
+};
+const CVH={
+ en:{summary:"Summary",exp:"Experience",edu:"Education",skills:"Skills",langs:"Languages",certs:"Certifications"},
+ ar:{summary:"نبذة مهنية",exp:"الخبرات العملية",edu:"التعليم",skills:"المهارات",langs:"اللغات",certs:"الشهادات"}
+};
+const FONTS=[
+ ["Arial","Arial, 'Helvetica Neue', Tahoma, sans-serif"],
+ ["Tahoma","Tahoma, Arial, sans-serif"],
+ ["Calibri","Calibri, Carlito, 'Segoe UI', Arial, sans-serif"],
+ ["Times New Roman","'Times New Roman', Times, 'Traditional Arabic', serif"],
+ ["Georgia","Georgia, 'Times New Roman', serif"],
+ ["Verdana","Verdana, Geneva, Tahoma, sans-serif"],
+ ["System","system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif"]
+];
+const COLORS=["#1f3a5f","#0b6e4f","#8a1c3c","#333333","#6a3d9a","#c2410c","#0e7490"];
+const TPLS=["classic","modern","elegant","compact"];
+let uiLang=localStorage.getItem("cvb.ui")||((navigator.language||"").startsWith("ar")?"ar":"en");
+const T=()=>UI[uiLang];
+const uid=()=>Math.random().toString(36).slice(2,10);
+function blank(lang){
+ return {id:uid(),name:UI[uiLang].untitled,lang:lang||uiLang,tpl:"classic",color:COLORS[0],font:"Arial",size:10.5,
+ d:{name:"",title:"",email:"",phone:"",loc:"",link:"",summary:"",exp:[],edu:[],skills:"",langs:"",certs:[]}};
+}
+function sample(){
+ const c=blank("en");c.name="Sample CV";
+ c.d={name:"Ahmed Hassan",title:"Senior Operations Manager",email:"ahmed@example.com",phone:"+20 100 000 0000",loc:"Cairo, Egypt",link:"linkedin.com/in/ahmed",
+ summary:"Operations manager with 10+ years running multi-site teams. Strong record in cost control, safety compliance and on-time delivery.",
+ exp:[{role:"Operations Manager",company:"Nile Logistics",from:"2019",to:"",desc:"Led a team of 40 across 3 sites\nCut delivery delays by 28% in 12 months\nIntroduced weekly safety audits with zero lost-time incidents"},
+ {role:"Site Supervisor",company:"Delta Projects",from:"2014",to:"2019",desc:"Planned daily work for 25 technicians\nManaged a yearly budget of EGP 12M"}],
+ edu:[{degree:"BSc Mechanical Engineering",school:"Cairo University",from:"2008",to:"2013"}],
+ skills:"Team leadership, Budgeting, Safety management, Scheduling, Excel",langs:"Arabic (native), English (fluent)",
+ certs:[{name:"PMP, PMI",year:"2021"}]};
+ return c;
+}
+let store;
+function load(){
+ try{store=JSON.parse(localStorage.getItem("cvb.v1"));}catch(e){store=null}
+ if(!store||!store.cvs||!store.cvs[store.cur]){const s=sample();store={cur:s.id,cvs:{[s.id]:s}};}
+}
+function save(){try{localStorage.setItem("cvb.v1",JSON.stringify(store));}catch(e){}}
+const cur=()=>store.cvs[store.cur];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+const attr=esc;
+
+/* ---------- preview ---------- */
+function range(e,lang){
+ const p=UI[lang].present;
+ if(!e.from&&!e.to)return "";
+ if(e.from&&!e.to&&e.hasOwnProperty("desc"))return e.from+" - "+p;
+ return [e.from,e.to].filter(Boolean).join(" - ");
+}
+function renderPreview(){
+ const c=cur(),d=c.d,H=CVH[c.lang],rtl=c.lang==="ar";
+ const sh=$("#sheet");
+ sh.className="t-"+c.tpl;
+ sh.dir=rtl?"rtl":"ltr";sh.lang=c.lang;
+ sh.style.setProperty("--c",c.color);
+ sh.style.fontFamily=(FONTS.find(f=>f[0]===c.font)||FONTS[0])[1];
+ sh.style.fontSize=c.size+"pt";
+ const ct=[d.email,d.phone,d.loc,d.link].filter(Boolean).map(x=>"<span>"+esc(x)+"</span>").join("");
+ let h='<div class="head"><div><h1>'+esc(d.name)+'</h1>'+(d.title?'<div class="tt">'+esc(d.title)+'</div>':'')+'</div><div class="ct">'+ct+'</div></div>';
+ const sec=(t,b)=>b?'<div class="sec"><h2>'+t+'</h2>'+b+'</div>':'';
+ h+=sec(H.summary,d.summary?'<p>'+esc(d.summary).replace(/\n/g,"<br>")+'</p>':"");
+ h+=sec(H.exp,d.exp.filter(e=>e.role||e.company).map(e=>{
+  const bl=(e.desc||"").split("\n").map(s=>s.trim()).filter(Boolean);
+  return '<div class="ent"><div class="h"><span>'+esc(e.role)+'</span><span class="d">'+esc(range(e,c.lang))+'</span></div>'+
+  (e.company?'<div class="s">'+esc(e.company)+'</div>':'')+(bl.length?'<ul>'+bl.map(b=>'<li>'+esc(b)+'</li>').join("")+'</ul>':'')+'</div>';}).join(""));
+ h+=sec(H.edu,d.edu.filter(e=>e.degree||e.school).map(e=>
+  '<div class="ent"><div class="h"><span>'+esc(e.degree)+'</span><span class="d">'+esc([e.from,e.to].filter(Boolean).join(" - "))+'</span></div>'+(e.school?'<div class="s">'+esc(e.school)+'</div>':'')+'</div>').join(""));
+ h+=sec(H.skills,d.skills.trim()?'<p>'+esc(d.skills.split(/[,،\n]/).map(s=>s.trim()).filter(Boolean).join(rtl?" ، ":", "))+'</p>':"");
+ h+=sec(H.langs,d.langs.trim()?'<p>'+esc(d.langs)+'</p>':"");
+ h+=sec(H.certs,d.certs.filter(e=>e.name).map(e=>
+  '<div class="ent"><div class="h"><span>'+esc(e.name)+'</span><span class="d">'+esc(e.year)+'</span></div></div>').join(""));
+ sh.innerHTML=h;
+ fit();
+}
+function fit(){
+ const sh=$("#sheet"),box=$("#scalebox"),stage=$("#stage");
+ const rtl=cur().lang==="ar";
+ const avail=stage.clientWidth||sh.offsetWidth;
+ const sc=Math.min(1,avail/sh.offsetWidth);
+ sh.style.transform=sc<1?"scale("+sc+")":"none";
+ box.style.height=(sh.offsetHeight*sc)+"px";
+ // keep sheet aligned to the reading start
+ sh.style.marginInlineStart="0";
+}
+
+/* ---------- editor ---------- */
+function fld(label,path,type,extra){
+ return '<label>'+label+'</label><input type="'+(type||"text")+'" data-p="'+path+'" value="'+attr(get(path))+'" '+(extra||"")+'>';
+}
+function get(path){return path.split(".").reduce((o,k)=>o==null?"":o[k],cur());}
+function set(path,v){const ks=path.split(".");let o=cur();for(let i=0;i<ks.length-1;i++)o=o[ks[i]];o[ks[ks.length-1]]=v;}
+function listUI(key,title,fields,newItem){
+ const arr=cur().d[key];
+ let h='<h2>'+title+'</h2>';
+ arr.forEach((it,i)=>{
+  h+='<div class="item"><div class="bar"><button class="sm" data-act="up" data-k="'+key+'" data-i="'+i+'">'+T().up+'</button><button class="sm" data-act="down" data-k="'+key+'" data-i="'+i+'">'+T().down+'</button><button class="sm danger" data-act="rm" data-k="'+key+'" data-i="'+i+'">'+T().rm+'</button></div>';
+  fields.forEach(f=>{
+   const p="d."+key+"."+i+"."+f[0];
+   if(f[2]==="area")h+='<label>'+f[1]+'</label><textarea data-p="'+p+'">'+esc(it[f[0]])+'</textarea>';
+   else h+=f[3]?'':fieldRow(it,f,p);
+  });
+  const pair=fields.filter(f=>f[3]);
+  if(pair.length)h+='<div class="row2">'+pair.map(f=>'<div><label>'+f[1]+'</label><input type="text" data-p="d.'+key+'.'+i+'.'+f[0]+'" value="'+attr(it[f[0]])+'"></div>').join("")+'</div>';
+  h+='</div>';
+ });
+ h+='<button data-act="add" data-k="'+key+'">'+T().add+'</button>';
+ return h;
+}
+function fieldRow(it,f,p){return '<label>'+f[1]+'</label><input type="text" data-p="'+p+'" value="'+attr(it[f[0]])+'">';}
+function renderEditor(){
+ const c=cur(),t=T();
+ let h='';
+ h+='<h2>'+t.tpl+'</h2><div class="tpls">'+TPLS.map(x=>'<button data-tpl="'+x+'" class="'+(c.tpl===x?"on":"")+'">'+t.tplN[x]+'</button>').join("")+'</div>';
+ h+='<label>'+t.color+'</label><div class="swatches">'+COLORS.map(x=>'<button class="sw '+(c.color===x?"on":"")+'" style="background:'+x+'" data-col="'+x+'" aria-label="'+x+'"></button>').join("")+'<input type="color" id="colpick" value="'+c.color+'"></div>';
+ h+='<div class="opts"><div><label>'+t.font+'</label><select class="f" data-p="font">'+FONTS.map(f=>'<option '+(c.font===f[0]?"selected":"")+'>'+f[0]+'</option>').join("")+'</select></div>'+
+    '<div><label>'+t.size+' ('+c.size+'pt)</label><input type="range" min="8.5" max="13" step="0.5" value="'+c.size+'" data-p="size" data-num="1" style="width:100%"></div></div>';
+ h+='<div class="opts"><div>'+fld(t.cvname,"name")+'</div><div><label>'+t.cvlang+'</label><select class="f" data-p="lang"><option value="en" '+(c.lang==="en"?"selected":"")+'>English</option><option value="ar" '+(c.lang==="ar"?"selected":"")+'>العربية</option></select></div></div>';
+ h+='<h2>'+t.personal+'</h2>'+fld(t.name,"d.name")+fld(t.title,"d.title")+
+    '<div class="row2"><div>'+fld(t.email,"d.email","email")+'</div><div>'+fld(t.phone,"d.phone","tel")+'</div></div>'+
+    '<div class="row2"><div>'+fld(t.loc,"d.loc")+'</div><div>'+fld(t.link,"d.link")+'</div></div>';
+ h+='<h2>'+t.summary+'</h2><textarea data-p="d.summary">'+esc(c.d.summary)+'</textarea>';
+ h+=listUI("exp",t.exp_,[["role",t.role],["company",t.company],["desc",t.desc,"area"],["from",t.from,"",1],["to",t.to,"",1]]);
+ h+=listUI("edu",t.edu,[["degree",t.degree],["school",t.school],["from",t.from,"",1],["to",t.to,"",1]]);
+ h+='<h2>'+t.skills+'</h2><textarea data-p="d.skills">'+esc(c.d.skills)+'</textarea><div class="hint">'+t.skillsH+'</div>';
+ h+='<h2>'+t.langs+'</h2><textarea data-p="d.langs">'+esc(c.d.langs)+'</textarea><div class="hint">'+t.langsH+'</div>';
+ h+=listUI("certs",t.certs,[["name",t.cert],["year",t.year]]);
+ h+='<p class="hint">'+t.saved+'<br>'+t.pdfHint+'</p>';
+ $("#editor").innerHTML=h;
+}
+function renderChrome(){
+ const t=T();
+ document.documentElement.lang=uiLang;document.documentElement.dir=uiLang==="ar"?"rtl":"ltr";
+ $("#appname").textContent=t.app;$("#bnew").textContent=t.neu;$("#bdup").textContent=t.dup;$("#bdel").textContent=t.del;
+ $("#bexp").textContent=t.exp;$("#bimp").textContent=t.imp;$("#bpdf").textContent=t.pdf;$("#blang").textContent=uiLang==="ar"?"English":"العربية";
+ $("#tabE").textContent=t.edit;$("#tabP").textContent=t.prev;
+ $("#cvsel").innerHTML=Object.values(store.cvs).map(c=>'<option value="'+c.id+'" '+(c.id===store.cur?"selected":"")+'>'+esc(c.name)+'</option>').join("");
+}
+function full(){renderChrome();renderEditor();renderPreview();}
+
+/* ---------- events ---------- */
+let tm;
+function later(){save();clearTimeout(tm);}
+$("#editor").addEventListener("input",e=>{
+ const p=e.target.dataset.p;if(!p)return;
+ let v=e.target.value;if(e.target.dataset.num)v=parseFloat(v);
+ set(p,v);
+ if(p==="size"){e.target.previousElementSibling.textContent=T().size+" ("+v+"pt)";}
+ if(p==="name"){const o=$("#cvsel").selectedOptions[0];if(o)o.textContent=v;}
+ save();renderPreview();
+});
+$("#editor").addEventListener("change",e=>{
+ if(e.target.id==="colpick"){cur().color=e.target.value;save();renderEditor();renderPreview();}
+ if(e.target.dataset.p==="lang"||e.target.dataset.p==="font"){set(e.target.dataset.p,e.target.value);save();renderPreview();}
+});
+$("#editor").addEventListener("click",e=>{
+ const b=e.target.closest("button");if(!b)return;
+ const c=cur();
+ if(b.dataset.tpl){c.tpl=b.dataset.tpl;}
+ else if(b.dataset.col){c.color=b.dataset.col;}
+ else if(b.dataset.act){
+  const arr=c.d[b.dataset.k],i=+b.dataset.i,a=b.dataset.act;
+  if(a==="add")arr.push(b.dataset.k==="exp"?{role:"",company:"",from:"",to:"",desc:""}:b.dataset.k==="edu"?{degree:"",school:"",from:"",to:""}:{name:"",year:""});
+  if(a==="rm")arr.splice(i,1);
+  if(a==="up"&&i>0)[arr[i-1],arr[i]]=[arr[i],arr[i-1]];
+  if(a==="down"&&i<arr.length-1)[arr[i+1],arr[i]]=[arr[i],arr[i+1]];
+ } else return;
+ save();renderEditor();renderPreview();
+});
+$("#cvsel").onchange=e=>{store.cur=e.target.value;save();full();};
+$("#bnew").onclick=()=>{const c=blank();store.cvs[c.id]=c;store.cur=c.id;save();full();};
+$("#bdup").onclick=()=>{const c=JSON.parse(JSON.stringify(cur()));c.id=uid();c.name+=" (2)";store.cvs[c.id]=c;store.cur=c.id;save();full();};
+$("#bdel").onclick=()=>{
+ if(!confirm(T().confirmDel))return;
+ delete store.cvs[store.cur];
+ const ids=Object.keys(store.cvs);
+ if(!ids.length){const c=blank();store.cvs[c.id]=c;ids.push(c.id);}
+ store.cur=ids[0];save();full();
+};
+$("#bexp").onclick=()=>{
+ const blob=new Blob([JSON.stringify(cur(),null,1)],{type:"application/json"});
+ const a=document.createElement("a");a.href=URL.createObjectURL(blob);
+ a.download=(cur().name||"cv").replace(/[^\w\u0600-\u06FF-]+/g,"_")+".cv.json";
+ document.body.appendChild(a);a.click();a.remove();
+};
+$("#bimp").onclick=()=>$("#file").click();
+$("#file").onchange=e=>{
+ const f=e.target.files[0];if(!f)return;
+ const r=new FileReader();
+ r.onload=()=>{try{
+  const c=JSON.parse(r.result);
+  if(!c||!c.d||!Array.isArray(c.d.exp)||!Array.isArray(c.d.edu)||!Array.isArray(c.d.certs))throw 0;
+  c.id=uid();store.cvs[c.id]=c;store.cur=c.id;save();full();
+ }catch(x){alert(T().badImport);}};
+ r.readAsText(f);e.target.value="";
+};
+$("#blang").onclick=()=>{uiLang=uiLang==="ar"?"en":"ar";localStorage.setItem("cvb.ui",uiLang);full();};
+$("#bpdf").onclick=()=>{document.body.dataset.tab="prev";setTimeout(()=>{fit();window.print();},50);};
+$("#tabE").onclick=()=>{document.body.dataset.tab="edit";$("#tabE").classList.add("on");$("#tabP").classList.remove("on");};
+$("#tabP").onclick=()=>{document.body.dataset.tab="prev";$("#tabP").classList.add("on");$("#tabE").classList.remove("on");fit();};
+window.addEventListener("resize",fit);
+window.addEventListener("beforeprint",()=>{const s=$("#sheet");s.style.transform="none";$("#scalebox").style.height="auto";});
+window.addEventListener("afterprint",fit);
+load();full();
+</script>
+</body>
+</html>
